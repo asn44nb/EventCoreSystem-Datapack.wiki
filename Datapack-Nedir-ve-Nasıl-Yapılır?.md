@@ -1,285 +1,256 @@
-<h1>🧪 Minecraft Makro Sistemi (Vanilla Datapack)</h1>
+<h1>📦 Nasıl Datapack Yapılır?</h1>
 
 <p>
-Bu sayfa, Minecraft 1.20+ ile gelen
-<b>resmî makro (macro) sistemini</b>
-ve datapack mimarisindeki yerini açıklar.
+Bu sayfa, Minecraft için
+<b>vanilla datapack</b> oluşturmanın
+temelinden ileri yapısına kadar
+rehber niteliğindedir.
 </p>
 
 <p>
-Makro sistemi:
+Datapack:
 </p>
 
 <blockquote>
+<b>Mini mod değildir.</b><br>
 <b>Plugin değildir.</b><br>
-<b>Mod değildir.</b><br>
-<b>Vanilla Minecraft’ın kendi sistemidir.</b>
+<b>Vanilla Minecraft’ın resmi genişletme sistemidir.</b>
 </blockquote>
 
 <hr>
 
-<h2>🧠 Makro Sistemi Nedir?</h2>
+<h2>🧠 Datapack Nedir?</h2>
 
 <p>
-Makro sistemi, bir komut çalıştırılmadan önce
-<b>metin bazlı ön işleme</b> yapılmasını sağlar.
+Datapack, Minecraft dünyasına:
+</p>
+
+<ul>
+  <li>Yeni mekanikler</li>
+  <li>Event sistemleri</li>
+  <li>Oyun kuralları</li>
+  <li>GUI arkası mantık</li>
+</ul>
+
+<p>
+eklemeni sağlar.
 </p>
 
 <p>
-Yani:
+Komut bloğundan farkı:
 </p>
 
 <blockquote>
-Komut <b>önce yazı olarak çözülür</b>,<br>
-sonra Minecraft tarafından çalıştırılır.
-</blockquote>
-
-<p>
-Bir komut <code>$</code> ile başlıyorsa:
-</p>
-
-<blockquote>
-<b>Bu komut makro olarak değerlendirilir.</b>
-</blockquote>
-
-<p>
-Bu sistem sayesinde:
-</p>
-
-<ul>
-  <li>JSON gönderilebilir</li>
-  <li>Dinamik veri taşınabilir</li>
-  <li>Aynı function farklı davranışlar alabilir</li>
-</ul>
-
-<hr>
-
-<h2>🔹 Temel Makro Kullanımı</h2>
-
-<p>
-Normal function çağrısı:
-</p>
-
-<pre><code>
-function eventcore:trigger
-</code></pre>
-
-<p>
-Makro ile function çağrısı:
-</p>
-
-<pre><code>
-$function eventcore:trigger {args:{type:"broadcast",data:{msg:"Merhaba"}}}
-</code></pre>
-
-<p>
-Burada:
-</p>
-
-<ul>
-  <li><code>$</code> → Makro modunu başlatır</li>
-  <li>JSON → Function’a veri taşır</li>
-  <li>Makro çözümü → Komut çalışmadan önce olur</li>
-</ul>
-
-<hr>
-
-<h2>🔸 $(Değişken) Mantığı</h2>
-
-<p>
-Makro içinde <code>$(...)</code> kullanımı,
-bir değişkenin değerini
-komut metnine yerleştirir.
-</p>
-
-<pre><code>
-$function eventcore:trigger {args:{type:"$(event_type)",data:{value:$(amount)}}}
-</code></pre>
-
-<p>
-Önemli noktalar:
-</p>
-
-<ul>
-  <li>Değişkenler metin olarak eklenir</li>
-  <li>JSON parse edilmeden önce çözülür</li>
-  <li>Bu bir referans değil, kopyalamadır</li>
-</ul>
-
-<p>
-<small>
-Geçerli karakterler:
-<code>a-z A-Z 0-9 . - _</code>
-</small>
-</p>
-
-<hr>
-
-<h2>📦 with storage Kullanımı</h2>
-
-<p>
-Makrolar, storage verileriyle
-<b>doğrudan çalışabilir</b>.
-</p>
-
-<pre><code>
-$function eventcore:trigger
-with storage mypack:storage My.NBT[]
-</code></pre>
-
-<p>
-Bu yapı:
-</p>
-
-<ul>
-  <li>Storage içindeki verileri makroya taşır</li>
-  <li><code>$(...)</code> ile erişilebilir hale getirir</li>
-  <li>GUI → storage → macro zincirini mümkün kılar</li>
-</ul>
-
-<hr>
-
-<h2>👤 with entity Kullanımı</h2>
-
-<p>
-Makro sistemi,
-entity NBT’sini de okuyabilir.
-</p>
-
-<pre><code>
-$function eventcore:trigger
-with entity @s
-</code></pre>
-
-<p>
-Bu sayede:
-</p>
-
-<ul>
-  <li>Oyuncu verileri okunabilir</li>
-  <li>Item, tag, skor bilgileri taşınabilir</li>
-  <li>GUI tıklaması oyuncuya bağlanabilir</li>
-</ul>
-
-<hr>
-
-<h2>🧱 with block Kullanımı</h2>
-
-<p>
-Makrolar,
-dünya üzerindeki bir block’un NBT’sini
-kaynak olarak alabilir.
-</p>
-
-<pre><code>
-$function eventcore:trigger
-with block 10 64 -5
-</code></pre>
-
-<p>
-Bu yöntem:
-</p>
-
-<ul>
-  <li>Block entity tabanlı sistemlerde</li>
-  <li>Harita mekaniklerinde</li>
-  <li>Redstone + datapack hibritlerinde</li>
-</ul>
-
-<p>
-sıklıkla kullanılır.
-</p>
-
-<hr>
-
-<h2>⚠️ Önemli Gerçek: Makrolar Her Komutta Geçerlidir</h2>
-
-<p>
-Makro sistemi:
-</p>
-
-<blockquote>
-<b>Sadece function komutuna özel değildir.</b>
-</blockquote>
-
-<p>
-Aşağıdaki tüm komutlar makro destekler:
-</p>
-
-<ul>
-  <li><code>$execute</code></li>
-  <li><code>$tellraw</code></li>
-  <li><code>$data</code></li>
-  <li><code>$scoreboard</code></li>
-  <li><code>$playsound</code></li>
-</ul>
-
-<p>
-Yani:
-</p>
-
-<blockquote>
-Makro = komut türünden bağımsızdır.
+Komut bloğu = anlık çözüm<br>
+Datapack = kalıcı sistem
 </blockquote>
 
 <hr>
 
-<h2>🧠 EventCore Bağlamında Makro</h2>
+<h2>📁 Klasör Yapısı</h2>
 
 <p>
-EventCore makroyu:
+Bir datapack her zaman şu yapıyla başlar:
 </p>
 
-<ul>
-  <li>Event taşımak için kullanır</li>
-  <li>GUI mantığı kurmak için kullanmaz</li>
-  <li>Tek giriş noktası sağlar</li>
-</ul>
+<pre><code>
+MyDatapack/
+├── pack.mcmeta
+└── data/
+    └── mypack/
+        └── function/
+            └── example.mcfunction
+</code></pre>
 
 <p>
-Akış:
+<b>Önemli:</b> Klasör isimleri <b>tekil</b> ve <b>küçük harf</b> olmalıdır.
 </p>
-
-<blockquote>
-GUI / Event → Storage / Entity / Block → Macro → Trigger → Tekil Function
-</blockquote>
 
 <hr>
 
-<h2>🚫 Yaygın Yanlışlar</h2>
-
-<ul>
-  <li>Makroyu mantık sanmak</li>
-  <li>Her function’da makro kullanmak</li>
-  <li>Makroyu tag içinde kontrolsüz çağırmak</li>
-  <li>GUI’yi makro ile çözmeye çalışmak</li>
-</ul>
+<h2>📄 pack.mcmeta Dosyası</h2>
 
 <p>
-Makro:
+Datapack’in kimliğidir.
+Olmazsa datapack yüklenmez.
 </p>
 
-<blockquote>
-<b>Güçlüdür.</b><br>
-<b>Ama mimari değildir.</b>
-</blockquote>
+<pre><code>
+{
+  "pack": {
+    "pack_format": 48,
+    "description": "My First Datapack"
+  }
+}
+</code></pre>
+
+<ul>
+  <li><code>pack_format</code> → Minecraft sürümüne bağlıdır</li>
+  <li>1.21+ için 48 ve üzeri kullanılır</li>
+</ul>
 
 <hr>
 
-<h2>🧠 Sonuç</h2>
+<h2>⚙️ İlk Function</h2>
 
 <p>
-Makro sistemi:
+<code>data/mypack/function/example.mcfunction</code>
+</p>
+
+<pre><code>
+say Merhaba Datapack!
+</code></pre>
+
+<p>
+Oyunda çalıştırmak için:
+</p>
+
+<pre><code>
+/function mypack:example
+</code></pre>
+
+<hr>
+
+<h2>🔁 Load & Tick Sistemi</h2>
+
+<p>
+Datapack’ler genelde
+<b>load</b> ve <b>tick</b> entry noktaları kullanır.
+</p>
+
+<pre><code>
+data/minecraft/tags/function/load.json
+</code></pre>
+
+<pre><code>
+{
+  "values": ["mypack:load"]
+}
+</code></pre>
+
+<p>
+Aynısı <code>tick.json</code> için de geçerlidir.
+</p>
+
+<p>
+<b>Not:</b> Tag’ler sadece bu tür global işler içindir.
+</p>
+
+<hr>
+
+<h2>🧪 Deneysel Özellikler</h2>
+
+<p>
+Bazı modern datapack özellikleri
+<b>deneysel</b> olarak işaretlenir:
+</p>
+
+<ul>
+  <li>Makro sistemi</li>
+  <li>Item component’leri (1.21+)</li>
+  <li>Interaction entity sistemleri</li>
+</ul>
+
+<p>
+Bu özellikler:
 </p>
 
 <ul>
   <li>Vanilla’dır</li>
-  <li>Resmîdir</li>
-  <li>Datapack mimarisinin temelidir</li>
+  <li>Realms’te çalışır</li>
+  <li>Dünya ayarlarından açılır</li>
+</ul>
+
+<hr>
+
+<h2>🧪 Makro Kısa Özet</h2>
+
+<p>
+Makro, komutu çalışmadan önce
+<b>metin olarak çözer</b>.
+</p>
+
+<pre><code>
+$function mypack:test {value:5}
+</code></pre>
+
+<p>
+Makrolar:
+</p>
+
+<ul>
+  <li>Her komutta geçerlidir</li>
+  <li>Plugin değildir</li>
+  <li>Vanilla özelliktir</li>
+</ul>
+
+<hr>
+
+<h2>🎮 Datapack ile Yapılabilecek GUI Türleri</h2>
+
+<p>
+Datapack gerçek ekran GUI’si sunmaz.
+Ama şu sistemler yapılabilir:
+</p>
+
+<ul>
+  <li>Item click tabanlı menüler</li>
+  <li>Scoreboard arayüzleri</li>
+  <li>Bossbar & title UI</li>
+  <li>Interaction entity sistemleri</li>
+</ul>
+
+<p>
+Chest GUI:
+</p>
+
+<blockquote>
+Bilerek kullanılmaz.<br>
+Gelecekte eklenebilir.
+</blockquote>
+
+<hr>
+
+<h2>🌍 Realms Uyumluluğu</h2>
+
+<p>
+Minecraft Realms:
+</p>
+
+<ul>
+  <li>Plugin desteklemez</li>
+  <li>Mod desteklemez</li>
+</ul>
+
+<p>
+Ama:
+</p>
+
+<ul>
+  <li>✔ Datapack destekler</li>
+  <li>✔ Deneysel datapack özelliklerini destekler</li>
+</ul>
+
+<p>
+Bu yüzden datapack:
+</p>
+
+<blockquote>
+<b>Realms için tek gerçek genişletme yoludur.</b>
+</blockquote>
+
+<hr>
+
+<h2>🧠 Özet</h2>
+
+<ul>
+  <li>Datapack = sistem</li>
+  <li>Komut bloğu = geçici çözüm</li>
+  <li>Makro = veri taşıyıcı</li>
+  <li>GUI = sonuç, altyapı değil</li>
 </ul>
 
 <p align="center">
-<b>Makro veri taşır.</b><br>
-<b>EventCore düzenler.</b><br>
-<b>Sistem kalıcı olur.</b>
+<b>Datapack yazmak,</b><br>
+<b>Minecraft’a saygılı kod yazmaktır.</b>
 </p>
